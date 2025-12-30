@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    background:black;
+    color:white;
+    font-family:Arial, sans-serif;
+    overflow:hidden;
+    text-align:center;
+}
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+.container{
+    position:relative;
+    z-index:2;
+    padding:25px 10px;
+}
+.name{
+    font-size:28px;
+    font-weight:bold;
+    background:linear-gradient(to right, red, yellow, lime);
+    -webkit-background-clip:text;
+    color:transparent;
+    animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+    from{ text-shadow:0 0 10px yellow;}
+    to{ text-shadow:0 0 25px red;}
+}
+.advance{
+    font-size:22px;
+    color:#00ffcc;
+}
+.countdown{
+    margin:15px 0;
+    font-size:18px;
+}
+.happy{
+    font-size:60px;
+    font-weight:bold;
+    background:linear-gradient(to right, orange, yellow, red);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+.year{
+    font-size:90px;
+    font-weight:bold;
+    background:linear-gradient(to right, green, orange, blue);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+input{
+    padding:12px;
+    width:75%;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+}
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    background:green;
+    color:white;
+    margin-top:10px;
+    cursor:pointer;
+}
+.share{ background:#25D366; }
+.music{ background:#ff9800; }
+
+/* PROFILE & CREDIT */
+.profile{
+    margin-top:25px;
+}
+.profile img{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    border:3px solid #00ffcc;
+}
+.credit{
+    margin-top:8px;
+    font-size:14px;
+    color:#ccc;
+}
+.credit a{
+    color:#1877f2;
+    text-decoration:none;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+    <div class="name" id="nameText">Wishing You</div>
+    <div class="advance">In Advance</div>
+
+    <div class="countdown" id="countdown"></div>
+
+    <div class="happy">Happy New Year</div>
+    <div class="year">2026</div>
+
+    <input type="text" id="nameInput" placeholder="Enter Your Name">
+    <br>
+    <button onclick="go()">GO</button>
+    <br>
+    <button class="share" onclick="share()">Share on WhatsApp</button>
+    <br>
+    <!-- <button class="music" onclick="toggleMusic()">🎵 Music On / Off</button> -->
+
+    <!-- PROFILE + CREDIT -->
+    <div class="profile">
+        <img src="zulfiqar.jpg" alt="Zulfiqar Ali">
+        <div class="credit">
+            Made by <b>Zulfiqar Ali Lawoon</b><br>
+            <a href="https://www.facebook.com/zulfiqaralilawoon/" target="_blank">
+                Facebook Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<audio id="bgm" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/12/02/audio_4d0a2f7d34.mp3">
+</audio>
+
+<script>
+// URL Name
+const params=new URLSearchParams(location.search);
+let n=params.get("n");
+if(n){
+ document.getElementById("nameText").innerText=n.replace(/-/g," ")+" Wishing You";
+}
+
+// Countdown
+const target=new Date("Jan 1, 2026 00:00:00").getTime();
+setInterval(()=>{
+ const now=Date.now();
+ const d=target-now;
+ const days=Math.floor(d/(1000*60*60*24));
+ const h=Math.floor((d/(1000*60*60))%24);
+ const m=Math.floor((d/(1000*60))%60);
+ const s=Math.floor((d/1000)%60);
+ document.getElementById("countdown").innerHTML=
+ `${days} days, ${h} hrs, ${m} min, ${s} sec before`;
+},1000);
+
+// Buttons
+function go(){
+ const v=document.getElementById("nameInput").value;
+ if(v) location.href="?n="+v.replace(/ /g,"-");
+}
+function share(){
+ const text="🎉 Happy New Year 2026 🎉\n"+location.href;
+ location.href="https://wa.me/?text="+encodeURIComponent(text);
+}
+function toggleMusic(){
+ const m=document.getElementById("bgm");
+ m.paused?m.play():m.pause();
+}
+
+// Fireworks
+const c=document.getElementById("fireworks");
+const ctx=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+
+let particles=[];
+function fire(){
+ for(let i=0;i<80;i++){
+  particles.push({
+   x:Math.random()*c.width,
+   y:c.height,
+   vx:(Math.random()-0.5)*6,
+   vy:-Math.random()*8-6,
+   life:100,
+   color:`hsl(${Math.random()*360},100%,60%)`
+  });
+ }
+}
+setInterval(fire,800);
+
+function draw(){
+ ctx.fillStyle="rgba(0,0,0,0.2)";
+ ctx.fillRect(0,0,c.width,c.height);
+ particles.forEach((p,i)=>{
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=0.05;
+  p.life--;
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,3,3);
+  if(p.life<=0) particles.splice(i,1);
+ });
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
